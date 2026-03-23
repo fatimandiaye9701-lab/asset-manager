@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Asset Manager Pro{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a1f36;
+            --accent: #4f46e5;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+        body { background: #f0f2f8; font-family: 'Segoe UI', sans-serif; }
+        .navbar { background: var(--primary) !important; }
+        .navbar-brand { font-weight: 700; font-size: 1.3rem; letter-spacing: 1px; }
+        .card { border: none; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,.08); }
+        .stat-card { background: var(--primary); color: white; }
+        .stat-card .stat-value { font-size: 2rem; font-weight: 700; }
+        .badge-hausse { background: #d1fae5; color: #065f46; }
+        .badge-baisse { background: #fee2e2; color: #991b1b; }
+        .table th { font-size: .8rem; text-transform: uppercase; letter-spacing: .5px; color: #64748b; }
+        .btn-primary { background: var(--accent); border-color: var(--accent); }
+        
+        /* Animation pour le bouton PDF */
+        .btn-pdf {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            border: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-pdf:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+            background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+        }
+        .btn-pdf:active {
+            transform: translateY(0);
+        }
+        
+        /* Tooltip personnalisé */
+        .btn-pdf[data-tooltip] {
+            position: relative;
+        }
+        .btn-pdf[data-tooltip]:before {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 5px 10px;
+            background: #1f2937;
+            color: white;
+            font-size: 12px;
+            border-radius: 6px;
+            white-space: nowrap;
+            display: none;
+            margin-bottom: 8px;
+            z-index: 1000;
+        }
+        .btn-pdf[data-tooltip]:hover:before {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-dark navbar-expand-lg mb-4">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'dashboard' %}">
+            <i class="bi bi-graph-up-arrow me-2"></i>Asset Manager Pro
+        </a>
+        <div class="ms-auto d-flex gap-2">
+            <a href="{% url 'ajouter_investissement' %}" class="btn btn-sm btn-outline-light">
+                <i class="bi bi-plus-circle me-1"></i>Ajouter
+            </a>
+            <a href="{% url 'export_csv' %}" class="btn btn-sm btn-outline-success">
+                <i class="bi bi-download me-1"></i>CSV
+            </a>
+            <a href="{% url 'export_pdf' %}" class="btn btn-sm btn-pdf text-white" data-tooltip="Générer un rapport professionnel PDF">
+                <i class="bi bi-file-pdf me-1"></i>PDF
+            </a>
+            <a href="{% url 'api_actifs' %}" class="btn btn-sm btn-outline-info" target="_blank">
+                <i class="bi bi-braces me-1"></i>API JSON
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // Ajouter une confirmation optionnelle pour le téléchargement PDF
+    document.querySelectorAll('.btn-pdf').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            // Optionnel: Afficher une notification de chargement
+            const originalText = this.innerHTML;
+            this.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Génération...';
+            this.disabled = true;
+            
+            // Réactiver après 3 secondes (au cas où)
+            setTimeout(() => {
+                this.innerHTML = originalText;
+                this.disabled = false;
+            }, 3000);
+        });
+    });
+</script>
+
+<!-- Ajouter ceci si vous voulez une notification de succès après téléchargement -->
+{% if request.GET.pdf_success %}
+<script>
+    // Afficher une notification flottante
+    const notification = document.createElement('div');
+    notification.className = 'position-fixed top-50 start-50 translate-middle alert alert-success shadow-lg';
+    notification.style.zIndex = '9999';
+    notification.style.minWidth = '300px';
+    notification.innerHTML = '<i class="bi bi-check-circle-fill me-2"></i>Rapport PDF généré avec succès !';
+    document.body.appendChild(notification);
+    setTimeout(() => notification.remove(), 3000);
+</script>
+{% endif %}
+</body>
+</html>
